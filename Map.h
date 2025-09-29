@@ -10,12 +10,11 @@ class Map
 {
 private:
 	vector<vector<CellType>> MapData;
-	vector<Point> RoomCenters; //방 중심 좌표 저장
 	int Width, Height;
 
 public:
 	Map(int InWidth=64, int InHeight=64);
-	~Map() = default;
+	virtual ~Map() = default;
 
 	//셀 타입 요구
     CellType GetCell(int InX, int InY) const;
@@ -35,13 +34,8 @@ public:
 	inline int GetWidth() const { return Width; }
 	inline int GetHeight() const { return Height; }
 
-	// 방 정보
-	inline vector<Point> GetRoomCenters() const { return RoomCenters; }
-	inline void AddRoomCenter(const Point& Center) { RoomCenters.push_back(Center); }
-	inline void ClearRoomCenters() { RoomCenters.clear(); };
-
 	//초기화
-	void Clear();
+	void Init();
 
 	//맵 출력
 	void Print(const Point& PlayerPos) const;

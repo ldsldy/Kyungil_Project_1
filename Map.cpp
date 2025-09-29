@@ -1,12 +1,10 @@
 #include "Map.h"
 
-
 Map::Map(int InWidth, int InHeight)
 {
 	Width = InWidth;
 	Height = InHeight;
 	MapData.resize(InHeight, vector<CellType>(InWidth, CellType::Wall));
-	//cout << "Map Created. Width: " << InWidth << ", Height: " << InHeight << endl;
 }
 
 void Map::SetCell(int InX, int InY, CellType Type)
@@ -44,7 +42,7 @@ bool Map::IsWall(int InX, int InY) const
 	return GetCell(InX, InY) == CellType::Wall;
 }
 
-void Map::Clear()
+void Map::Init()
 {
 	for (auto& Data : MapData)
 	{

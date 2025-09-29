@@ -3,12 +3,10 @@
 #include <algorithm>
 #include <iostream>
 
-void BSPGenerator::GenerateMap(Map& InMap, unsigned int MinRoomSize, int MaxDepth)
+void BSPGenerator::GenerateMap(Map& InMap, int MinRoomSize, int MaxDepth)
 {
-	InMap.Clear();
-	LeafRooms.clear();
-
-	InMap.Clear();
+	//초기화
+	Init(InMap);
 
 	//루트 노드 생성 (맵 테두리는 제외)
 	Root = new BSPNode(0, 0, InMap.GetWidth(), InMap.GetHeight());
@@ -21,12 +19,22 @@ void BSPGenerator::GenerateMap(Map& InMap, unsigned int MinRoomSize, int MaxDept
 	
 	//복도 생성
 	CreateCorridors(Root, InMap);
-	
-	//방의 좌표 디버깅
-	//PrintBSPRooms(Root);
 }
 
-void BSPGenerator::SplitNode(BSPNode* InNode, unsigned int MinRoomSize, int InDepth, int MaxDepth)
+void BSPGenerator::Init(Map& InMap)
+{
+	InMap.Init();
+	delete Root;
+	Root = nullptr;
+	LeafRooms.clear();
+}
+
+void BSPGenerator::Clear(Map& InMap)
+{
+	Init(InMap);
+}
+
+void BSPGenerator::SplitNode(BSPNode* InNode, int MinRoomSize, int InDepth, int MaxDepth)
 {
 	//노드가 없고 최대 깊이에 도달했으면 종료
 	if (!InNode || InDepth >= MaxDepth) 
@@ -50,7 +58,7 @@ void BSPGenerator::SplitNode(BSPNode* InNode, unsigned int MinRoomSize, int InDe
 		SplitHorizontally = true;
 	// 같으면 랜덤
 	else if (InNode->Width > MinRegionLength && InNode->Height > MinRegionLength)
-		SplitHorizontally = rng() % 2;
+		SplitHorizontally = GetRandomInt(0,1);
 	else
 		return;
 
@@ -60,14 +68,14 @@ void BSPGenerator::SplitNode(BSPNode* InNode, unsigned int MinRoomSize, int InDe
 	if (SplitHorizontally)
 	{
 		//적어도 한 곳에는 방이 들어갈 수 있도록 분할 위치 결정 
-		SplitPos = MinRoomSize + (rng() % (InNode->Height - MinRoomSize * 2));
+		SplitPos = 1 + GetRandomInt(0,InNode->Width - MinRoomSize -2);
 		InNode->Left = new BSPNode(InNode->x, InNode->y, InNode->Width, SplitPos);
 		InNode->Right = new BSPNode(InNode->x, InNode->y + SplitPos, InNode->Width, InNode->Height - SplitPos);
 	}
 	//수직으로 분할
 	else
 	{
-		SplitPos = MinRoomSize + (rng() % (InNode->Width - MinRoomSize * 2));
+		SplitPos = 1 + GetRandomInt(0, InNode->Height - MinRoomSize - 2);
 		InNode->Left = new BSPNode(InNode->x, InNode->y, SplitPos, InNode->Height);
 		InNode->Right = new BSPNode(InNode->x + SplitPos, InNode->y, InNode->Width - SplitPos, InNode->Height);
 	}
@@ -80,7 +88,7 @@ void BSPGenerator::SplitNode(BSPNode* InNode, unsigned int MinRoomSize, int InDe
 	SplitNode(InNode->Right, MinRoomSize, InDepth + 1, MaxDepth);
 }
 
-void BSPGenerator::CreateRooms(BSPNode* InNode, Map& InMap, unsigned int MinRoomSize)
+void BSPGenerator::CreateRooms(BSPNode* InNode, Map& InMap, int MinRoomSize)
 {
 	if (!InNode)
 		return;
@@ -91,12 +99,12 @@ void BSPGenerator::CreateRooms(BSPNode* InNode, Map& InMap, unsigned int MinRoom
 		if (InNode->Width >= MinRoomSize+2 && InNode->Height >= MinRoomSize + 2)
 		{
 			//벽 2개 두께 고려한 랜덤한 방 크기 (3도 변수로 만들기)
-			int RoomWidth = max(MinRoomSize, InNode->Width - 2 - (rng() % 3));
-			int RoomHeight = max(MinRoomSize, InNode->Height - 2 - (rng() % 3));
+			int RoomWidth = max(MinRoomSize, InNode->Width - 2 - GetRandomInt(0,MinRoomSize));
+			int RoomHeight = max(MinRoomSize, InNode->Height - 2 - GetRandomInt(0, MinRoomSize));
 	
 			//영역 안의 랜덤한 위치에 방 배치 (시작위치 벽 두께 고려)
-			int RoomX = InNode->x +1 + (rng() % (InNode->Width - RoomWidth - 1));
-			int RoomY = InNode->y +1 + (rng() % (InNode->Height - RoomHeight - 1));
+			int RoomX = InNode->x +1 + GetRandomInt(0, InNode->Width - RoomWidth - 1);
+			int RoomY = InNode->y +1 + GetRandomInt(0, InNode->Height - RoomHeight - 1);
 	
 			//노드에 방 정보 저장
 			InNode->ContainedRoom = Room(RoomX, RoomY, RoomWidth, RoomHeight);
@@ -105,7 +113,6 @@ void BSPGenerator::CreateRooms(BSPNode* InNode, Map& InMap, unsigned int MinRoom
 			if (InNode->ContainedRoom.IsValid()) 
 			{
 				LeafRooms.push_back(InNode->ContainedRoom);
-				InMap.AddRoomCenter(InNode->ContainedRoom.GetCenter());
 			}
 			//cout << "Room Created at (" << RoomX << "," << RoomY << ") Size: " << RoomWidth << "x" << RoomHeight << endl;
 	
@@ -156,19 +163,19 @@ void BSPGenerator::CreateCorridors(BSPNode* InNode, Map& InMap)
 
 void BSPGenerator::ConnectRooms(const Point& InCenter1, const Point& InCenter2, Map& InMap)
 {
-	if (rng() % 2)
+	if (GetRandomInt(0,1))
 	{
 		//수평-수직 순서로 복도 생성
 		int StartX = min(InCenter1.x, InCenter2.x);
 		int EndX = max(InCenter1.x, InCenter2.x);
-		//수평 복도
+		//수평 복도 생성
 		for (int x = StartX; x <= EndX; x++)
 		{
 			if (IsValidPosition(x, InCenter1.y)) // 없이도 한번 돌려보기
 				InMap.SetCell(x, InCenter1.y, CellType::Floor);
 		}
 	
-		//수직 복도
+		//수직 복도 생성
 		int StartY = min(InCenter1.y, InCenter2.y);
 		int EndY = max(InCenter1.y, InCenter2.y);
 		for (int y = StartY; y <= EndY; y++)
@@ -197,60 +204,4 @@ void BSPGenerator::ConnectRooms(const Point& InCenter1, const Point& InCenter2, 
 				InMap.SetCell(x, InCenter2.y, CellType::Floor);
 		}
 	}
-}
-
-Point BSPGenerator::GetPlayerSpawn() const
-{
-	if (!LeafRooms.empty())
-	{
-		return LeafRooms[0].GetCenter();
-	}
-	return Point(0,0);
-}
-
-vector<Point> BSPGenerator::GetTokenSpawns(int InCount) const
-{
-	vector<Point> TokenSpawns;
-	for (int i = 1; TokenSpawns.size() < InCount; i++)
-	{
-		if (LeafRooms.size() > i)
-			TokenSpawns.push_back(LeafRooms[i].GetRandomPoint(rng)); //센터가 아닌 랜덤 위치로 바꾸기
-		else
-			break;
-	}
-	if(TokenSpawns.size() < InCount)
-	{
-		cout << "토큰을 전부 생성하지 못했습니다." << endl;
-		//같은 방에 여러 토큰 또 추가
-	}
-	return TokenSpawns;
-}
-
-vector<Point> BSPGenerator::GetEnemiesSpawn(int InCount) const
-{
-	vector<Point> EnemiesSpawns;
-	for (int i = 1; EnemiesSpawns.size() < InCount; i++)
-	{
-		if (LeafRooms.size() > i)
-			EnemiesSpawns.push_back(LeafRooms[i].GetCenter()); //센터가 아닌 랜덤 위치로 바꾸기
-		else
-			break;
-	}
-	if (EnemiesSpawns.size() < InCount)
-	{
-		cout << "토큰을 전부 생성하지 못했습니다." << endl;
-		//같은 방에 여러 토큰 또 추가
-	}
-	return EnemiesSpawns;
-}
-
-Point BSPGenerator::GetExitSpawn() const
-{
-	if (!LeafRooms.empty()) 
-	{
-		cout << "출구가 생성되었습니다.\n";
-		cout << "LeafRooms.bakc(): " << LeafRooms.back().x << ", " << LeafRooms.back().y << endl;
-		return LeafRooms.back().GetCenter(); //마지막 방의 벽 바깥쪽에 벽 대신 생성
-	}
-	return Point(-1, -1);
 }

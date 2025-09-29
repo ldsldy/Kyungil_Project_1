@@ -1,32 +1,31 @@
 #pragma once
+#include "Map.h"
 #include "BSPGenerator.h"
-#include <iostream>
 
-using namespace std;
-
-//알고리즘과 로직 처리에 집중
-class MapManager : public BSPGenerator
+//방을 관리하며 스폰 위치 제공
+//맵을 프린트
+//맵 이동 가능한지 확인
+class MapManager
 {
 private:
-	int MapLengthFromMap;
-	int MapManagerToken; //맵에 설치된 토큰 갯수
-	
-
+	vector<Room> Rooms; //방 중심 좌표 저장
 public:
-	MapManager();
-	virtual ~MapManager()
-	{
-		cout << "MapManager Destructed\n";
-	}
+	//inline vector<Point> GetRoomCenters() const { return RoomCenters; }
+	//inline void AddRoomCenter(const Point& Center) { RoomCenters.push_back(Center); }
+	//inline void ClearRoomCenters() { RoomCenters.clear(); };
+	// 방 정보
 
-	virtual void Init() override;
+	//초기화
+	void Init();
 
-	void PrintMap() const;
-		
-	//GameManager에서 Map정보와 함수를 얻기 위함
-	int GetMapLengthFromMap();
 
-	//=======디버깅============//
-	void PrintMapInfo() const;
+	//스폰 관리
+	Point GetPlayerSpawn() const;
+	vector<Point> GetTokenSpawns(int InCount) const;
+	vector<Point> GetEnemiesSpawn(int InCount) const;
+	Point GetExitSpawn() const;
+private:
+	//방 정보 캐싱
+	void CashingRoomCenters(BSPGenerator& InBSPGenerator);
 };
 

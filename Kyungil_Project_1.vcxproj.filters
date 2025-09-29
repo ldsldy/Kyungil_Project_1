@@ -19,14 +19,20 @@
     <Filter Include="Enemy">
       <UniqueIdentifier>{29c4bb7c-2a66-4f35-a03d-dd4d5c0986ee}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Map">
-      <UniqueIdentifier>{92a5ac5c-09ac-4557-9453-71eef85467b8}</UniqueIdentifier>
-    </Filter>
     <Filter Include="GameManager">
       <UniqueIdentifier>{a64e0abe-061a-4355-86cf-6bec9984b9ed}</UniqueIdentifier>
     </Filter>
-    <Filter Include="BSP">
+    <Filter Include="MapManager">
+      <UniqueIdentifier>{e2ec4df6-3fca-4eb5-8eb3-7c7621176ed0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapManager\Map">
+      <UniqueIdentifier>{92a5ac5c-09ac-4557-9453-71eef85467b8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapManager\BSP">
       <UniqueIdentifier>{018a4b75-5b3b-4a0b-917a-6fe66fbbaf50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameCommon">
+      <UniqueIdentifier>{285790bb-9136-4a25-8ed8-7e2bffad8b59}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -40,13 +46,16 @@
       <Filter>Enemy</Filter>
     </ClCompile>
     <ClCompile Include="Map.cpp">
-      <Filter>Map</Filter>
+      <Filter>MapManager\Map</Filter>
     </ClCompile>
     <ClCompile Include="BSPGenerator.cpp">
-      <Filter>BSP</Filter>
+      <Filter>MapManager\BSP</Filter>
     </ClCompile>
     <ClCompile Include="GameManager.cpp">
       <Filter>GameManager</Filter>
+    </ClCompile>
+    <ClCompile Include="MapManager.cpp">
+      <Filter>MapManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -57,19 +66,25 @@
       <Filter>Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Map.h">
-      <Filter>Map</Filter>
-    </ClInclude>
-    <ClInclude Include="EnumClass.h">
-      <Filter>헤더 파일</Filter>
+      <Filter>MapManager\Map</Filter>
     </ClInclude>
     <ClInclude Include="BSPGenerator.h">
-      <Filter>BSP</Filter>
-    </ClInclude>
-    <ClInclude Include="Point.h">
-      <Filter>헤더 파일</Filter>
+      <Filter>MapManager\BSP</Filter>
     </ClInclude>
     <ClInclude Include="GameManager.h">
       <Filter>GameManager</Filter>
+    </ClInclude>
+    <ClInclude Include="MapManager.h">
+      <Filter>MapManager</Filter>
+    </ClInclude>
+    <ClInclude Include="RandomNumberGenerator.h">
+      <Filter>GameCommon</Filter>
+    </ClInclude>
+    <ClInclude Include="EnumClass.h">
+      <Filter>GameCommon</Filter>
+    </ClInclude>
+    <ClInclude Include="Point.h">
+      <Filter>GameCommon</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,7 +1,6 @@
 #pragma once
 #include "Map.h"
-#include <random>
-
+#include "RandomNumberGenerator.h"
 
 struct Room
 {
@@ -12,21 +11,20 @@ struct Room
 	Room(int InX, int InY, int InWidth, int InHeight)
 		:x(InX), y(InY), Width(InWidth), Height(InHeight) {}
 
-	inline Point GetCenter() const
-	{
-		return Point(x + Width / 2, y + Height / 2);
-	}
-
 	inline bool IsValid() const
 	{
 		return Width > 0 && Height > 0;
 	}
 
-	inline Point GetRandomPoint(mt19937 InRng) const
+	inline Point GetCenter() const
 	{
-		//좀 만져야 할 듯(방을 제대로 스캔하지 못 함.)
-		int RandX = x+1 + (InRng() % (Width-1));
-		int RandY = y+1 + (InRng() % (Height-1));
+		return Point(x + Width / 2, y + Height / 2);
+	}
+
+	inline Point GetRandomPoint() const
+	{
+		int RandX = x + 1 + GetRandomInt(0, Width - 2);
+		int RandY = y + 1 + GetRandomInt(0, Height - 2);
 		return Point(RandX, RandY);
 	}
 };
@@ -71,30 +69,28 @@ struct BSPNode
 class BSPGenerator:public Map
 {
 private:
-	mt19937 rng;
 	BSPNode* Root;
 	vector<Room> LeafRooms;
 
 public:
-	BSPGenerator() : rng(random_device{}()), Root(nullptr) { }
-	~BSPGenerator(){ delete Root; }
+	BSPGenerator() {};
+	virtual ~BSPGenerator() {};
 
 	//Map 클래스에서 벡터를 받아 BSP 트리 생성 및 맵 생성
-	void GenerateMap(Map& InMap, unsigned int MinRoomSize = 10, int MaxDepth = 5);
+	void GenerateMap(Map& InMap, int MinRoomSize = 10, int MaxDepth = 5);
 
-	//플레이어 시작 위치는 첫번쨰 리프 노드 방의 중심
-	Point GetPlayerSpawn() const;
-	vector<Point> GetTokenSpawns(int InCount) const;
-	vector<Point> GetEnemiesSpawn(int InCount) const;
-	Point GetExitSpawn() const;
-
+	inline vector<Room> GetVectorRooms() const { return LeafRooms; }
 private:
+	//초기화, 정리
+	void Init(Map& InMap);
+	void Clear(Map& InMap);
+
 	//BSP 트리 분할
 	// InNode: 분할할 노드, MinRoomSize: 방의 최소 크기, InDepth: 현재 깊이, MaxDepth: 최대 깊이
-	void SplitNode(BSPNode* InNode, unsigned int MinRoomSize, int InDepth, int MaxDepth);
+	void SplitNode(BSPNode* InNode, int MinRoomSize, int InDepth, int MaxDepth);
 
 	// 방 생성
-	void CreateRooms(BSPNode* InNode, Map& InMap, unsigned int MinRoomSize);
+	void CreateRooms(BSPNode* InNode, Map& InMap, int MinRoomSize);
 
 	//복도 생성
 	void CreateCorridors(BSPNode* InNodes, Map& InMap);
@@ -102,9 +98,6 @@ private:
 	//두 방을 연결하는 복도 생성
 	// InCenter1, InCenter2: 연결할 두 방의 노드
 	void ConnectRooms(const Point& InCenter1, const Point& InCenter2, Map& InMap);
-
-	////방의 좌표를 전부 출력(디버깅용)
-	//void PrintBSPRooms(const BSPNode* InNode);
 };
 
 

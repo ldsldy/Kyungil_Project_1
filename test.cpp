@@ -11,7 +11,5 @@ int main()
 	//게임 매니저 생성
 	GameManager MyGameManger;
 	MyGameManger.Run();
-
-
 	return 0;
 }

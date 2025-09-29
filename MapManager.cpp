@@ -1,75 +1,74 @@
 #include "MapManager.h"
-#include "GameManager.h"
-#include <iostream>
 
-void MapManager::Init()
+void Init()
 {
-	GenerateMap(MapCells, 10);
+
 }
 
-void MapManager::PrintMap() const
+Point  MapManager::GetPlayerSpawn() const
 {
-	cout << "InPrint" << endl;
-	for (int y = 0; y < CurrentMapManager->GetMapLengthFromMap(); y++)
+	if (!Rooms.empty())
 	{
-		for (int x = 0; x < CurrentMapManager->GetMapLengthFromMap(); x++)
-		{
-			if (GetCurrentPlayerPos().x == x
-				&& GetCurrentPlayerPos().y == y)
-			{
-				cout.width(2);
-				cout << "P" << endl;
-			}
-			else
-			{
-				switch (ManagerMap->GetCellType(x, y))
-				{
-				case CellType::Wall:
-					cout.width(2);
-					cout << "■"; break;
-				case CellType::Floor:
-					cout.width(2);
-					cout << " "; break;
-				case CellType::Token:
-					cout.width(2);
-					cout << "★"; break;
-				case CellType::Exit:
-					cout.width(2);
-					cout << "E"; break;
-				case CellType::Start:
-					cout.width(2);
-					cout << "S"; break;
-				default:cout << "?"; break;
-				}
-			}
-		}
-		cout << endl;
+		return Rooms[0].GetCenter();
 	}
+	return Point(0, 0);
 }
 
-void MapManager::PrintMapInfo() const
+vector<Point> MapManager::GetTokenSpawns(int InCount) const
 {
-	int WallCount = 0, FloorCount = 0, TokenCount = 0, ExitCount = 0;
-
-	for (int y = 0; y < MapLength; y++)
+	vector<Point> TokenSpawns;
+	for (int i = 1; TokenSpawns.size() < InCount; i++)
 	{
-		for (int x = 0; x < MapLength; x++)
+		if (Rooms.size() > i)
+			TokenSpawns.push_back(Rooms[i].GetRandomPoint());
+		else
+			break;
+	}
+	//토큰을 정해진 갯수만큼 생성 못하면 남은 토큰은 랜덤한 방(플레이어의 방을 제외한)에 추가 
+	if (TokenSpawns.size() < InCount)
+	{
+		while (TokenSpawns.size() < InCount)
 		{
-			switch (ManagerMap->GetCellType(x, y))
-			{
-			case CellType::Wall: WallCount++; break;
-			case CellType::Floor: FloorCount++; break;
-			case CellType::Token: TokenCount++; break;
-			case CellType::Exit: ExitCount++; break;
-			}
+			TokenSpawns.push_back(Rooms[GetRandomInt(1, Rooms.size())].GetRandomPoint());
 		}
 	}
+	return TokenSpawns;
+}
 
-	std::cout << "\n=== 맵 통계 ===\n";
-	std::cout << "총 셀 수: " << MapLength * MapLength << std::endl;
-	std::cout << "벽: " << WallCount << "개" << std::endl;
-	std::cout << "빈 공간: " << FloorCount << "개" << std::endl;
-	std::cout << "아이템: " << TokenCount << "개" << std::endl;
-	std::cout << "출구: " << ExitCount << "개" << std::endl;
-	std::cout << "===============\n";
+vector<Point> MapManager::GetEnemiesSpawn(int InCount) const
+{
+	vector<Point> EnemiesSpawns;
+	for (int i = 1; EnemiesSpawns.size() < InCount; i++)
+	{
+		if (Rooms.size() > i)
+			EnemiesSpawns.push_back(Rooms[i].GetCenter());
+		else
+			break;
+	}
+	//적을 정해진 갯수만큼 생성 못하면 남은 토큰은 랜덤한 방(플레이어의 방을 제외한)에 추가 
+	if (EnemiesSpawns.size() < InCount)
+	{
+		while (EnemiesSpawns.size() < InCount)
+		{
+			EnemiesSpawns.push_back(Rooms[GetRandomInt(1, Rooms.size())].GetCenter());
+		}
+	}
+	return EnemiesSpawns;
+}
+
+Point MapManager::GetExitSpawn() const
+{
+	if (!Rooms.empty())
+	{
+		//cout << "출구가 생성되었습니다.\n";
+		//cout << "LeafRooms.bakc(): " << Rooms.back().x << ", " << Rooms.back().y << endl;
+		 //마지막 방의 벽 바깥쪽에 벽 대신 생성(수정 예정)
+		return Rooms.back().GetCenter();
+	}
+	return Point(-1, -1);
+}
+
+void MapManager::CashingRoomCenters(BSPGenerator& InBSPGenerator)
+{
+	Rooms = InBSPGenerator.GetVectorRooms();
 }
